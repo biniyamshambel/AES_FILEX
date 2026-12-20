@@ -3,7 +3,13 @@
 **AES-Based File Encryption and Decryption System**
 
 A working web application that demonstrates real AES-256-GCM authenticated encryption of files. It is designed for a live university demonstration: upload a confidential file, generate a 256-bit key, encrypt the actual bytes, download the encrypted container, later supply the key, verify the authentication tag, and restore the original file byte-for-byte.
+## 🚀 Live Demo
 
+Try AES_FILEX directly in your browser:
+
+**[🌐 Launch AES_FILEX – Live Application](https://aes-filex.onrender.com/)**
+
+Explore the application and experience AES-256-GCM file encryption and decryption through a practical demonstration.
 > **Scope:** This is an educational local demonstration, not a production-ready service for university-wide deployment. See [Limitations](#limitations).
 
 ---
