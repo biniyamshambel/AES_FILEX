@@ -1,6 +1,6 @@
 # AES_FILEX
 
-**AES-Based File Encryption and Decryption System** — Group Five Cryptography Project
+**AES-Based File Encryption and Decryption System**
 
 A working web application that demonstrates real AES-256-GCM authenticated encryption of files. It is designed for a live university demonstration: upload a confidential file, generate a 256-bit key, encrypt the actual bytes, download the encrypted container, later supply the key, verify the authentication tag, and restore the original file byte-for-byte.
 
