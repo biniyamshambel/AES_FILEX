@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="AES_FILEX — AES-256-GCM authenticated file encryption and decryption for a university cybersecurity demonstration.">
+<title>AES_FILEX — Secure File Encryption</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+<!-- Icon sprite: professional line icons, no external dependencies -->
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.7 20 6v5.6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-3.3Z"/><path d="m8.6 12 2.3 2.3 4.6-5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="11" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/><circle cx="12" cy="16" r="1.2"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="11" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 7.8-1.2"/><circle cx="12" cy="16" r="1.2"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="8" r="4"/><path d="m11 11 9 9m-3-3 2-2m-4.5-.5 2-2"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M13.5 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8.5L13.5 3Z"/><path d="M13.5 3v5.5H19"/></symbol>
+  <symbol id="i-file-lock" viewBox="0 0 24 24"><path d="M13.5 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8.5L13.5 3Z"/><path d="M13.5 3v5.5H19"/><rect x="8.5" y="13" width="7" height="5" rx="1"/><path d="M10 13v-1a2 2 0 0 1 4 0v1"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5"/><path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H19v17H5.5A1.5 1.5 0 0 0 4 21.5V4.5Z"/><path d="M4 17.5A1.5 1.5 0 0 1 5.5 16H19"/><path d="M8 7h7M8 10h5"/></symbol>
+  <symbol id="i-beaker" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v6.2L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.2V3"/><path d="M7.4 14h9.2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M4 4l16 16"/><path d="M9.6 6.4A9.7 9.7 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3.1 3.7M6.3 8.2A16.6 16.6 0 0 0 2.5 12S6 18 12 18a9.6 9.6 0 0 0 3.2-.5"/><path d="M10 10a2.8 2.8 0 0 0 3.9 3.9"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.6 21 19.5H3L12 3.6Z"/><path d="M12 9v4.5"/><circle cx="12" cy="16.7" r=".8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m0 0-5.5-5.5M19 12l-5.5 5.5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/><path d="M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+  <symbol id="i-fingerprint" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9v1.5M21 12a9 9 0 0 0-3.5-7.1"/><path d="M7.5 20a8.7 8.7 0 0 1-1.6-6.4 6 6 0 0 1 12 0c0 2.4-.5 4.5-1.4 6.4"/><path d="M11 12a1 1 0 0 1 2 0c0 3.3-.5 6-1.5 8"/><path d="M7.8 13.4a4.4 4.4 0 0 1 8.4 0"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.7 2.7L16.5 9"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></symbol>
+</svg>
+
+<div class="app-shell">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-text"><strong>AES_FILEX</strong></div>
+      <button class="mobile-nav-toggle" id="navToggle" aria-label="Toggle navigation"><svg class="icon"><use href="#i-menu"></use></svg></button>
+    </div>
+
+    <nav class="nav" aria-label="Main navigation">
+      <div class="nav-group-label">Workspace</div>
+      <button class="nav-item active" data-view="dashboard"><svg class="icon"><use href="#i-grid"></use></svg><span>Dashboard</span></button>
+      <button class="nav-item" data-view="encrypt"><svg class="icon"><use href="#i-lock"></use></svg><span>Encrypt File</span></button>
+      <button class="nav-item" data-view="decrypt"><svg class="icon"><use href="#i-unlock"></use></svg><span>Decrypt File</span></button>
+      <div class="nav-group-label">Learn</div>
+      <button class="nav-item" data-view="simulation"><svg class="icon"><use href="#i-beaker"></use></svg><span>Real-World Scenario</span></button>
+      <button class="nav-item" data-view="learn"><svg class="icon"><use href="#i-book"></use></svg><span>How AES-GCM Works</span></button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="sidebar-algo"><span class="dot"></span> AES-256-GCM ACTIVE</div>
+      <div class="sidebar-meta">Local demonstration · v1.0<br>GROUP FIVE CRYPTOGRAPHY PROJECT</div>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="breadcrumb">AES_FILEX <span>/</span> <span id="breadcrumbView">Dashboard</span></div>
+        <h1 id="pageTitle">Dashboard</h1>
+        <p id="pageSubtitle">Overview of your encryption session.</p>
+      </div>
+      <div class="topbar-right">
+        <div class="session-chip"><svg class="icon"><use href="#i-clock"></use></svg><span>Session active</span></div>
+      </div>
+    </header>
+
+    <main id="main">
+
+      <!-- ---------- DASHBOARD ---------- -->
+      <section class="view active" id="view-dashboard">
+        <div class="hero card">
+          <div class="hero-copy">
+            <span class="eyebrow"><span class="eyebrow-line"></span> AUTHENTICATED ENCRYPTION</span>
+            <h2>Confidential files, protected by AES-256-GCM.</h2>
+            <p>AES_FILEX encrypts real file bytes with a 256-bit secret key, a unique 96-bit nonce and a 128-bit authentication tag — so stored files stay unreadable and tampering is detected.</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" data-goto="encrypt"><svg class="icon"><use href="#i-lock"></use></svg> Encrypt a file</button>
+              <button class="btn btn-secondary" data-goto="decrypt"><svg class="icon"><use href="#i-unlock"></use></svg> Decrypt a file</button>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="hero-node"><svg class="icon"><use href="#i-file"></use></svg><span>PLAINTEXT</span></div>
+            <div class="hero-arrow"><svg class="icon"><use href="#i-arrow"></use></svg></div>
+            <div class="hero-lock"><svg class="icon"><use href="#i-shield"></use></svg></div>
+            <div class="hero-arrow"><svg class="icon"><use href="#i-arrow"></use></svg></div>
+            <div class="hero-node dark"><svg class="icon"><use href="#i-file-lock"></use></svg><span>CIPHERTEXT</span></div>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="statsGrid">
+          <div class="card stat-card"><div class="stat-top"><span>Files encrypted</span><svg class="icon"><use href="#i-lock"></use></svg></div><div class="stat-value" id="statEncrypted">0</div><div class="stat-foot">This browser session</div></div>
+          <div class="card stat-card"><div class="stat-top"><span>Successful decryptions</span><svg class="icon"><use href="#i-check-circle"></use></svg></div><div class="stat-value" id="statDecrypted">0</div><div class="stat-foot">Tag verified successfully</div></div>
+          <div class="card stat-card"><div class="stat-top"><span>Authentication failures</span><svg class="icon"><use href="#i-alert"></use></svg></div><div class="stat-value" id="statFailed">0</div><div class="stat-foot">Wrong key or modified file</div></div>
+          <div class="card stat-card"><div class="stat-top"><span>Data protected</span><svg class="icon"><use href="#i-database"></use></svg></div><div class="stat-value" id="statBytes">0 <small>B</small></div><div class="stat-foot">Total plaintext processed</div></div>
+        </div>
+
+        <div class="grid-2 dashboard-lower">
+          <div class="card">
+            <div class="card-head"><div><h3>Latest activity</h3><p>Operations performed in this session.</p></div><span class="mini-badge">LIVE</span></div>
+            <div class="activity-list" id="activityList">
+              <div class="empty-state"><svg class="icon"><use href="#i-clock"></use></svg><p>No activity yet. Encrypt or decrypt a file to see it here.</p></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h3>Security at a glance</h3><p>What protects every file in AES_FILEX.</p></div><svg class="icon muted-icon"><use href="#i-shield"></use></svg></div>
+            <ul class="feature-list">
+              <li><span class="feature-icon"><svg class="icon"><use href="#i-key"></use></svg></span><div><strong>256-bit keys</strong><span>Generated from a cryptographically secure random source.</span></div></li>
+              <li><span class="feature-icon"><svg class="icon"><use href="#i-refresh"></use></svg></span><div><strong>Fresh nonce every time</strong><span>A unique 96-bit nonce for each encryption operation.</span></div></li>
+              <li><span class="feature-icon"><svg class="icon"><use href="#i-fingerprint"></use></svg></span><div><strong>Authenticated encryption</strong><span>A 128-bit tag detects wrong keys and any modification.</span></div></li>
+              <li><span class="feature-icon"><svg class="icon"><use href="#i-server"></use></svg></span><div><strong>No retained plaintext</strong><span>Files are processed in memory; nothing is written to a server file.</span></div></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="note-strip"><svg class="icon"><use href="#i-info"></use></svg><p><strong>Demonstration scope.</strong> AES_FILEX is a local university project demo, not a production deployment. Keys exist only in this browser session and are never logged or stored on the server.</p></div>
+      </section>
+
+      <!-- ---------- ENCRYPT ---------- -->
+      <section class="view" id="view-encrypt">
+        <div class="view-intro"><p>Select a confidential file, generate a key, and produce an authenticated AES-256-GCM encrypted container.</p><span class="pill">AES-256-GCM</span></div>
+
+        <div class="stepper" id="encryptStepper">
+          <div class="step active" data-step="1"><span>1</span> Select file</div>
+          <div class="step" data-step="2"><span>2</span> Generate key</div>
+          <div class="step" data-step="3"><span>3</span> Encrypt</div>
+          <div class="step" data-step="4"><span>4</span> Download</div>
+        </div>
+
+        <div class="card section-card">
+          <div class="card-head"><div><h3>1. Select the file</h3><p>Drag and drop, or browse your device. Maximum size: 25 MiB.</p></div><span class="step-tag">STEP 01</span></div>
+          <div class="dropzone" id="encryptDrop">
+            <input type="file" id="encryptFileInput" hidden>
+            <div class="drop-icon"><svg class="icon"><use href="#i-upload"></use></svg></div>
+            <strong>Drop your confidential file here</strong>
+            <span>or choose a file from your device</span>
+            <button class="btn btn-secondary btn-sm" id="encryptBrowse"><svg class="icon"><use href="#i-file"></use></svg> Browse files</button>
+          </div>
+          <div class="selected-file" id="encryptFileCard" hidden>
+            <div class="file-icon"><svg class="icon"><use href="#i-file"></use></svg></div>
+            <div class="file-details"><strong id="encryptFileName"></strong><span id="encryptFileMeta"></span></div>
+            <button class="icon-btn" id="encryptRemoveFile" aria-label="Remove file"><svg class="icon"><use href="#i-x"></use></svg></button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card section-card">
+            <div class="card-head"><div><h3>2. AES-256 key</h3><p>A fresh key is created in your browser.</p></div><span class="step-tag">STEP 02</span></div>
+            <div class="key-empty" id="keyEmpty">
+              <div class="key-illustration"><svg class="icon"><use href="#i-key"></use></svg></div>
+              <p>No key generated yet.</p>
+              <button class="btn btn-primary" id="generateKeyBtn"><svg class="icon"><use href="#i-refresh"></use></svg> Generate secure key</button>
+            </div>
+            <div class="key-ready" id="keyReady" hidden>
+              <div class="key-status"><svg class="icon"><use href="#i-check-circle"></use></svg> 256-bit key generated</div>
+              <div class="key-value"><code id="keyMasked"></code><code id="keyPlain" hidden></code></div>
+              <div class="key-fingerprint">Fingerprint <code id="keyFingerprint"></code> <span class="tip" data-tip="A one-way SHA-256 identifier. It does not reveal the key.">?</span></div>
+              <div class="key-actions">
+                <button class="btn btn-secondary btn-sm" id="toggleKey"><svg class="icon"><use href="#i-eye"></use></svg> Reveal</button>
+                <button class="btn btn-secondary btn-sm" id="copyKey"><svg class="icon"><use href="#i-copy"></use></svg> Copy</button>
+                <button class="btn btn-secondary btn-sm" id="downloadKey"><svg class="icon"><use href="#i-download"></use></svg> Export .key</button>
+              </div>
+              <p class="fine-print">Keep this key separate from the encrypted file. It cannot be recovered if lost.</p>
+            </div>
+          </div>
+
+          <div class="card section-card">
+            <div class="card-head"><div><h3>3. Encrypt file</h3><p>Run real AES-256-GCM authenticated encryption.</p></div><span class="step-tag">STEP 03</span></div>
+            <div class="crypto-facts">
+              <div><span>Key</span><strong>256 bits</strong></div>
+              <div><span>Nonce</span><strong>96 bits</strong></div>
+              <div><span>Tag</span><strong>128 bits</strong></div>
+              <div><span>Mode</span><strong>GCM</strong></div>
+            </div>
+            <div class="progress-panel" id="encryptProgress" hidden>
+              <div class="progress-line"><span id="progressLabel">Preparing…</span><span id="progressPercent">0%</span></div>
+              <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+              <ol class="progress-steps" id="progressSteps">
+                <li data-p="1">Preparing request</li>
+                <li data-p="2">AES-256-GCM encryption</li>
+                <li data-p="3">Building authenticated container</li>
+                <li data-p="4">Verification complete</li>
+              </ol>
+            </div>
+            <button class="btn btn-primary btn-block" id="encryptBtn" disabled><svg class="icon"><use href="#i-lock"></use></svg> Encrypt file</button>
+            <div id="encryptError"></div>
+          </div>
+        </div>
+
+        <div class="card section-card" id="encryptResult" hidden>
+          <div class="card-head"><div><h3>Encryption complete</h3><p>The authenticated container is ready to download.</p></div><span class="success-badge"><svg class="icon"><use href="#i-check"></use></svg> SUCCESS</span></div>
+          <div class="result-grid">
+            <div class="meta-table">
+              <div><span>Original filename</span><strong id="resOriginalName"></strong></div>
+              <div><span>Original size</span><strong id="resOriginalSize"></strong></div>
+              <div><span>Algorithm</span><strong>AES-256-GCM</strong></div>
+              <div><span>Key size</span><strong>256 bits</strong></div>
+              <div><span>Nonce size</span><strong>96 bits</strong></div>
+              <div><span>Authentication tag</span><strong>128 bits</strong></div>
+              <div><span>Container size</span><strong id="resContainerSize"></strong></div>
+              <div><span>Status</span><strong class="ok-text">Encrypted &amp; authenticated</strong></div>
+            </div>
+            <div class="cipher-preview">
+              <div class="preview-head"><span>Ciphertext preview</span><span>first 32 bytes (hex)</span></div>
+              <code id="resCipherPreview"></code>
+              <div class="preview-note"><svg class="icon"><use href="#i-info"></use></svg> The nonce and tag are stored with the ciphertext; the secret key is not.</div>
+            </div>
+          </div>
+          <div class="result-actions">
+            <button class="btn btn-primary" id="downloadEncrypted"><svg class="icon"><use href="#i-download"></use></svg> Download encrypted file</button>
+            <button class="btn btn-secondary" id="downloadKeyAgain"><svg class="icon"><use href="#i-key"></use></svg> Download key file</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- DECRYPT ---------- -->
+      <section class="view" id="view-decrypt">
+        <div class="view-intro"><p>Upload an AES_FILEX container, inspect its public metadata, then supply the correct key to verify and restore the original file.</p><span class="pill">AUTHENTICATED DECRYPTION</span></div>
+
+        <div class="stepper" id="decryptStepper">
+          <div class="step active" data-step="1"><span>1</span> Select container</div>
+          <div class="step" data-step="2"><span>2</span> Inspect metadata</div>
+          <div class="step" data-step="3"><span>3</span> Provide key</div>
+          <div class="step" data-step="4"><span>4</span> Verify &amp; restore</div>
+        </div>
+
+        <div class="card section-card">
+          <div class="card-head"><div><h3>1. Select the encrypted file</h3><p>AES_FILEX containers use the <code>.fxenc</code> extension.</p></div><span class="step-tag">STEP 01</span></div>
+          <div class="dropzone" id="decryptDrop">
+            <input type="file" id="decryptFileInput" hidden accept=".fxenc,.bin,.enc">
+            <div class="drop-icon"><svg class="icon"><use href="#i-file-lock"></use></svg></div>
+            <strong>Drop an encrypted container here</strong>
+            <span>Metadata is extracted automatically — no key required</span>
+            <button class="btn btn-secondary btn-sm" id="decryptBrowse"><svg class="icon"><use href="#i-file"></use></svg> Browse files</button>
+          </div>
+          <div class="selected-file" id="decryptFileCard" hidden>
+            <div class="file-icon"><svg class="icon"><use href="#i-file-lock"></use></svg></div>
+            <div class="file-details"><strong id="decryptFileName"></strong><span id="decryptFileMeta"></span></div>
+            <button class="icon-btn" id="decryptRemoveFile" aria-label="Remove file"><svg class="icon"><use href="#i-x"></use></svg></button>
+          </div>
+        </div>
+
+        <div class="card section-card" id="inspectCard" hidden>
+          <div class="card-head"><div><h3>2. Extracted metadata</h3><p>Public values required to decrypt. None of these are secret.</p></div><span class="success-badge"><svg class="icon"><use href="#i-check"></use></svg> VALID FORMAT</span></div>
+          <div class="meta-table two-col">
+            <div><span>Format / version</span><strong id="inspectFormat"></strong></div>
+            <div><span>Original filename</span><strong id="inspectName"></strong></div>
+            <div><span>Original size</span><strong id="inspectSize"></strong></div>
+            <div><span>Container size</span><strong id="inspectContainerSize"></strong></div>
+            <div><span>Nonce (96 bits)</span><strong class="mono" id="inspectNonce"></strong></div>
+            <div><span>Tag (128 bits)</span><strong class="mono" id="inspectTag"></strong></div>
+          </div>
+          <div class="cipher-preview compact"><div class="preview-head"><span>Stored ciphertext</span><span>first 32 bytes (hex)</span></div><code id="inspectPreview"></code></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card section-card">
+            <div class="card-head"><div><h3>3. Secret key</h3><p>Paste your key or import a <code>.key</code> file.</p></div><span class="step-tag">STEP 03</span></div>
+            <label class="field-label" for="decryptKeyInput">AES-256 key (base64url or hex)</label>
+            <div class="input-with-action">
+              <input type="password" id="decryptKeyInput" placeholder="Paste the 256-bit key here…" autocomplete="off" spellcheck="false">
+              <button class="icon-btn" id="toggleDecryptKey" aria-label="Show key"><svg class="icon"><use href="#i-eye"></use></svg></button>
+            </div>
+            <div class="inline-actions"><button class="btn btn-secondary btn-sm" id="importKeyBtn"><svg class="icon"><use href="#i-upload"></use></svg> Import key file</button><input type="file" id="keyFileInput" hidden accept=".key,.txt"></div>
+            <div class="fine-print" id="decryptKeyHint">The key is used only for this request. It is never stored on the server.</div>
+          </div>
+
+          <div class="card section-card">
+            <div class="card-head"><div><h3>4. Verify &amp; restore</h3><p>GCM checks the tag before releasing any plaintext.</p></div><span class="step-tag">STEP 04</span></div>
+            <div class="verification-list">
+              <div><svg class="icon"><use href="#i-check"></use></svg><span>Container structure validated</span></div>
+              <div><svg class="icon"><use href="#i-check"></use></svg><span>Nonce and tag extracted</span></div>
+              <div><svg class="icon"><use href="#i-check"></use></svg><span>Authentication tag verified with key</span></div>
+              <div><svg class="icon"><use href="#i-check"></use></svg><span>Original bytes restored</span></div>
+            </div>
+            <button class="btn btn-primary btn-block" id="decryptBtn" disabled><svg class="icon"><use href="#i-unlock"></use></svg> Verify &amp; decrypt</button>
+            <div id="decryptMessage"></div>
+          </div>
+        </div>
+
+        <div class="card section-card" id="decryptResult" hidden>
+          <div class="card-head"><div><h3>File restored</h3><p>The original file was recovered byte-for-byte.</p></div><span class="success-badge"><svg class="icon"><use href="#i-check"></use></svg> TAG VERIFIED</span></div>
+          <div class="result-grid">
+            <div class="meta-table">
+              <div><span>Restored filename</span><strong id="restoredName"></strong></div>
+              <div><span>Restored size</span><strong id="restoredSize"></strong></div>
+              <div><span>Authentication</span><strong class="ok-text">Tag matched</strong></div>
+              <div><span>SHA-256</span><strong class="mono small" id="restoredHash"></strong></div>
+            </div>
+            <div class="restored-visual"><svg class="icon"><use href="#i-file"></use></svg><div><strong id="restoredVisualName"></strong><span>Original contents recovered</span></div></div>
+          </div>
+          <div class="result-actions"><button class="btn btn-primary" id="downloadRestored"><svg class="icon"><use href="#i-download"></use></svg> Download restored file</button></div>
+        </div>
+      </section>
+
+      <!-- ---------- SIMULATION ---------- -->
+      <section class="view" id="view-simulation">
+        <div class="view-intro"><p>A university must protect confidential student academic records. Follow the real encryption workflow below — every cryptographic step uses actual AES-256-GCM operations.</p><span class="pill">INTERACTIVE DEMO</span></div>
+
+        <div class="scenario-banner card">
+          <div class="scenario-icon"><svg class="icon"><use href="#i-file"></use></svg></div>
+          <div><h3>Scenario: Confidential academic records</h3><p>A staff member uploads <code>student_records.pdf</code>. The university stores only the encrypted container. An authorized user later presents the correct secret key to recover the original PDF.</p></div>
+          <button class="btn btn-primary" id="simRunAll"><svg class="icon"><use href="#i-refresh"></use></svg> Run full demonstration</button>
+        </div>
+
+        <div class="sim-progress"><div class="sim-progress-bar" id="simProgressBar"></div></div>
+
+        <div class="stage-list">
+
+          <article class="card stage" id="simStage1">
+            <div class="stage-head"><span class="stage-num">01</span><div><h3>Before encryption — readable file</h3><p>The original PDF contains plaintext student records.</p></div><span class="stage-status" data-status="pending">Pending</span></div>
+            <div class="stage-body">
+              <div class="doc-preview">
+                <div class="doc-page">
+                  <div class="doc-stamp">CONFIDENTIAL</div>
+                  <strong>University Student Records</strong>
+                  <span>Department of Computer Science · Semester II</span>
+                  <table><tbody><tr><th>ID</th><th>Student</th><th>Grade</th></tr><tr><td>2023-CS-014</td><td>Abel Tesfaye</td><td>A</td></tr><tr><td>2023-CS-021</td><td>Maria Gonzalez</td><td>A-</td></tr><tr><td>2023-CS-037</td><td>Daniel Okafor</td><td>B+</td></tr></tbody></table>
+                </div>
+                <div class="doc-meta" id="simOriginalMeta">Sample file not loaded yet.</div>
+              </div>
+              <div class="stage-action"><button class="btn btn-secondary" id="simLoadBtn"><svg class="icon"><use href="#i-upload"></use></svg> Load real sample PDF</button></div>
+            </div>
+          </article>
+
+          <article class="card stage" id="simStage2">
+            <div class="stage-head"><span class="stage-num">02</span><div><h3>Encryption — key + unique nonce</h3><p>AES-256-GCM processes the file bytes using a secret key and a fresh nonce.</p></div><span class="stage-status" data-status="pending">Pending</span></div>
+            <div class="stage-body">
+              <div class="process-flow">
+                <div class="process-box"><svg class="icon"><use href="#i-file"></use></svg><span>File bytes</span></div>
+                <svg class="icon flow-arrow"><use href="#i-arrow"></use></svg>
+                <div class="process-box accent"><svg class="icon"><use href="#i-key"></use></svg><span>Key + nonce</span></div>
+                <svg class="icon flow-arrow"><use href="#i-arrow"></use></svg>
+                <div class="process-box dark"><svg class="icon"><use href="#i-lock"></use></svg><span>AES-GCM</span></div>
+              </div>
+              <div class="stage-output" id="simEncryptOutput">Generate a key and encrypt the sample to begin.</div>
+              <div class="stage-action"><button class="btn btn-secondary" id="simEncryptBtn" disabled><svg class="icon"><use href="#i-lock"></use></svg> Encrypt sample file</button></div>
+            </div>
+          </article>
+
+          <article class="card stage" id="simStage3">
+            <div class="stage-head"><span class="stage-num">03</span><div><h3>After encryption — ciphertext</h3><p>The original information is now unreadable without the key.</p></div><span class="stage-status" data-status="pending">Pending</span></div>
+            <div class="stage-body">
+              <div class="cipher-compare">
+                <div><span>Original</span><strong id="simPlainSize">—</strong><div class="bar"><i class="bar-plain" id="simPlainBar"></i></div></div>
+                <div><span>Encrypted</span><strong id="simCipherSize">—</strong><div class="bar"><i class="bar-cipher" id="simCipherBar"></i></div></div>
+              </div>
+              <div class="hex-dump" id="simHexDump">Ciphertext preview will appear here.</div>
+              <div class="stage-action"><button class="btn btn-secondary" id="simCipherBtn" disabled><svg class="icon"><use href="#i-eye"></use></svg> Reveal ciphertext bytes</button></div>
+            </div>
+          </article>
+
+          <article class="card stage" id="simStage4">
+            <div class="stage-head"><span class="stage-num">04</span><div><h3>Storage — safe at rest</h3><p>The container can be stored without exposing plaintext contents.</p></div><span class="stage-status" data-status="pending">Pending</span></div>
+            <div class="stage-body">
+              <div class="storage-visual" id="simStorageVisual"><svg class="icon"><use href="#i-database"></use></svg><span>Encrypted container will be shown here.</span></div>
+              <div class="stage-action split"><button class="btn btn-secondary" id="simStoreBtn" disabled><svg class="icon"><use href="#i-database"></use></svg> Store encrypted file</button><button class="btn btn-primary" id="simDownloadStored" hidden><svg class="icon"><use href="#i-download"></use></svg> Download stored container</button></div>
+            </div>
+          </article>
+
+          <article class="card stage" id="simStage5">
+            <div class="stage-head"><span class="stage-num">05</span><div><h3>Authentication — tag verification</h3><p>GCM verifies the 128-bit tag. A wrong key or any modification fails.</p></div><span class="stage-status" data-status="pending">Pending</span></div>
+            <div class="stage-body">
+              <div class="auth-checks">
+                <div><code>Expected tag</code><span class="mono" id="simExpectedTag">—</span></div>
+                <div><code>Computed tag</code><span class="mono" id="simComputedTag">—</span></div>
+              </div>
+              <div id="simAuthMessage" class="sim-message muted">No verification attempted yet.</div>
+              <div class="stage-action split">
+                <button class="btn btn-secondary" id="simCorrectBtn" disabled><svg class="icon"><use href="#i-check-circle"></use></svg> Verify with correct key</button>
+                <button class="btn btn-ghost" id="simWrongBtn" disabled><svg class="icon"><use href="#i-alert"></use></svg> Try a wrong key</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="card stage" id="simStage6">
+            <div class="stage-head"><span class="stage-num">06</span><div><h3>Restoration — original PDF recovered</h3><p>Correct key and valid tag restore the exact original bytes.</p></div><span class="stage-status" data-status="pending">Pending</span></div>
+            <div class="stage-body">
+              <div class="restore-visual" id="simRestoreVisual"><svg class="icon"><use href="#i-file"></use></svg><span>Awaiting successful authentication.</span></div>
+              <div id="simHashCheck" class="sim-message muted">Byte-for-byte comparison will appear after restoration.</div>
+              <div class="stage-action"><button class="btn btn-primary" id="simRestoreBtn" disabled><svg class="icon"><use href="#i-download"></use></svg> Download restored PDF</button></div>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ---------- LEARN ---------- -->
+      <section class="view" id="view-learn">
+        <div class="view-intro"><p>A plain-language explanation of the cryptographic process behind AES_FILEX.</p><span class="pill">EDUCATION</span></div>
+
+        <div class="card learn-hero">
+          <span class="eyebrow"><span class="eyebrow-line"></span> CRYPTOGRAPHY PRIMER</span>
+          <h2>How AES-256-GCM Works</h2>
+          <p>AES is a symmetric block cipher: the same secret key encrypts and decrypts. GCM is the <em>mode of operation</em> that turns the block cipher into a secure, authenticated stream of encryption. AES_FILEX relies on the maintained <code>cryptography</code> library rather than implementing the primitive by hand.</p>
+        </div>
+
+        <div class="card diagram-card">
+          <div class="card-head"><div><h3>Cryptographic workflow</h3><p>Encryption and authenticated decryption at a glance.</p></div></div>
+          <div class="diagram">
+            <div class="diagram-row">
+              <div class="d-node"><svg class="icon"><use href="#i-file"></use></svg><strong>Plaintext</strong><span>Original file bytes</span></div>
+              <svg class="icon d-arrow"><use href="#i-arrow"></use></svg>
+              <div class="d-node"><svg class="icon"><use href="#i-key"></use></svg><strong>AES-256 key</strong><span>Secret, 256 bits</span></div>
+              <svg class="icon d-arrow"><use href="#i-arrow"></use></svg>
+              <div class="d-node"><svg class="icon"><use href="#i-refresh"></use></svg><strong>Nonce</strong><span>Unique, 96 bits</span></div>
+            </div>
+            <div class="diagram-center"><svg class="icon"><use href="#i-arrow"></use></svg><span>AES block cipher in GCM counter mode · 128-bit blocks · 14 rounds</span><svg class="icon"><use href="#i-arrow"></use></svg></div>
+            <div class="diagram-row">
+              <div class="d-node"><svg class="icon"><use href="#i-file-lock"></use></svg><strong>Ciphertext</strong><span>Unreadable bytes</span></div>
+              <svg class="icon d-arrow"><use href="#i-arrow"></use></svg>
+              <div class="d-node"><svg class="icon"><use href="#i-fingerprint"></use></svg><strong>Auth tag</strong><span>128-bit integrity check</span></div>
+              <svg class="icon d-arrow"><use href="#i-arrow"></use></svg>
+              <div class="d-node"><svg class="icon"><use href="#i-check-circle"></use></svg><strong>Verified plaintext</strong><span>Only if tag matches</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="concept-grid">
+          <article class="card concept"><span class="concept-letter">A</span><h3>Plaintext</h3><p>The original, readable file data — a PDF, document, image or any binary file.</p></article>
+          <article class="card concept"><span class="concept-letter">B</span><h3>AES-256 key <span class="tip" data-tip="Generated with a cryptographically secure random source; never reused as a hardcoded value.">?</span></h3><p>A secret 256-bit value. Symmetric means the same key encrypts and decrypts.</p></article>
+          <article class="card concept"><span class="concept-letter">C</span><h3>Nonce <span class="tip" data-tip="A number used once. It is not secret, but must never repeat with the same key.">?</span></h3><p>A unique 96-bit value generated for every encryption operation.</p></article>
+          <article class="card concept"><span class="concept-letter">D</span><h3>Encryption</h3><p>AES processes 128-bit blocks internally; GCM uses counter mode to encrypt arbitrary-length data.</p></article>
+          <article class="card concept"><span class="concept-letter">E</span><h3>Authentication tag</h3><p>GCM produces a 128-bit tag. Verification detects wrong keys and modified ciphertext or metadata.</p></article>
+          <article class="card concept"><span class="concept-letter">F</span><h3>Ciphertext</h3><p>The encrypted output. Without the correct key it cannot be understood.</p></article>
+          <article class="card concept"><span class="concept-letter">G</span><h3>Decryption</h3><p>The correct key and nonce recover plaintext only after the tag verifies successfully.</p></article>
+        </div>
+
+        <div class="grid-2 learn-lower">
+          <div class="card">
+            <div class="card-head"><div><h3>AES key sizes and rounds</h3><p>All AES variants use a 128-bit block.</p></div></div>
+            <table class="data-table"><thead><tr><th>Variant</th><th>Key size</th><th>Rounds</th></tr></thead><tbody><tr><td>AES-128</td><td>128 bits</td><td>10</td></tr><tr><td>AES-192</td><td>192 bits</td><td>12</td></tr><tr class="highlight"><td>AES-256</td><td>256 bits</td><td>14</td></tr></tbody></table>
+            <p class="fine-print">AES-256 means a 256-bit key, not a 256-bit block. Internally, SubBytes, ShiftRows, MixColumns and AddRoundKey transform a 128-bit state across 14 rounds.</p>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h3>Why GCM — and why not DES or ECB?</h3><p>Operational choices in AES_FILEX.</p></div></div>
+            <ul class="feature-list">
+              <li><span class="feature-icon ok"><svg class="icon"><use href="#i-check"></use></svg></span><div><strong>AES-GCM (selected)</strong><span>Authenticated encryption: confidentiality plus integrity in one operation.</span></div></li>
+              <li><span class="feature-icon warn"><svg class="icon"><use href="#i-alert"></use></svg></span><div><strong>DES (historical only)</strong><span>64-bit blocks and an effective 56-bit key — obsolete for new data.</span></div></li>
+              <li><span class="feature-icon warn"><svg class="icon"><use href="#i-alert"></use></svg></span><div><strong>ECB (never used here)</strong><span>Reveals patterns in plaintext; it is not an authenticated mode.</span></div></li>
+              <li><span class="feature-icon"><svg class="icon"><use href="#i-info"></use></svg></span><div><strong>Golden rule</strong><span>Never reuse a nonce with the same key. AES_FILEX generates a fresh one each time.</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="page-footer"><span>AES_FILEX · GROUP FIVE CRYPTOGRAPHY PROJECT</span><span>Educational local demonstration — not a production deployment</span></footer>
+  </div>
+</div>
+
+<div class="toast-region" id="toastRegion" aria-live="polite"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
